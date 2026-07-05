@@ -1,0 +1,332 @@
+<style>
+  :root {
+    --page-bg: #f4f5f7;
+    --card-bg: #ffffff;
+    --border-c: #e5e7eb;
+    --text-main: #1a1d23;
+    --text-soft: #6b7280;
+    --text-faint: #9ca3af;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+  }
+  * { box-sizing: border-box; }
+  .dash-wrap {
+    font-family: -apple-system, "Segoe UI", sans-serif;
+    max-width: 760px;
+    margin: 0 auto;
+    background: var(--page-bg);
+    border-radius: 20px;
+    padding: 1.75rem;
+  }
+  .dash-title {
+    margin: 0 0 1.5rem;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-main);
+    letter-spacing: -0.01em;
+  }
+  .dash-top-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .dash-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-c);
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+  }
+  .dash-card-head {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+  .dash-card-icon {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--accent-soft);
+    color: var(--accent); display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .dash-card h3 {
+    margin: 0; font-size: 14px; font-weight: 600; color: var(--text-main);
+  }
+  .dash-notes { grid-column: 1 / -1; }
+
+  .habit-input-row { display: flex; gap: 6px; margin-bottom: 12px; }
+  .habit-input-row input {
+    flex: 1; padding: 8px 10px; border: 1px solid var(--border-c);
+    border-radius: 8px; font-size: 13px; outline: none; background: #fafafa;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .habit-input-row input:focus { border-color: var(--accent); background: #fff; }
+  .habit-input-row button {
+    padding: 8px 14px; border-radius: 8px; border: none;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .habit-input-row button:hover { opacity: 0.88; }
+  .habit-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .habit-item {
+    display: flex; align-items: center; gap: 9px;
+    border: 1px solid var(--border-c); border-radius: 9px; padding: 9px 10px;
+    background: #fafafa; transition: background 0.15s;
+  }
+  .habit-check {
+    width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid var(--border-c);
+    flex-shrink: 0; cursor: pointer; appearance: none; display: flex; align-items: center;
+    justify-content: center; background: #fff; transition: background 0.15s, border-color 0.15s;
+  }
+  .habit-check:checked { background: var(--accent); border-color: var(--accent); }
+  .habit-check:checked::after { content: "✓"; color: #fff; font-size: 10px; }
+  .habit-name { flex: 1; font-size: 13px; color: var(--text-main); }
+  .habit-name.done { color: var(--text-faint); text-decoration: line-through; }
+  .habit-empty {
+    color: var(--text-faint); font-size: 12px; text-align: center;
+    padding: 1.5rem 0; flex: 1; display: flex; align-items: center; justify-content: center;
+  }
+
+  .pomo-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .pomo-display {
+    font-size: 44px; font-weight: 600; color: var(--text-main);
+    margin: 4px 0 18px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+  }
+  .pomo-controls { display: flex; gap: 8px; }
+  .pomo-controls button {
+    padding: 9px 18px; border-radius: 9px; border: none;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .pomo-controls button:hover { opacity: 0.88; }
+  .pomo-controls button.secondary {
+    background: #fff; border: 1px solid var(--border-c); color: var(--text-main);
+  }
+  .pomo-controls button.secondary:hover { background: #fafafa; opacity: 1; }
+
+  .notes-textarea {
+    width: 100%; min-height: 110px; padding: 12px; border: 1px solid var(--border-c);
+    border-radius: 10px; font-size: 13px; font-family: inherit; resize: vertical; outline: none;
+    background: #fafafa; line-height: 1.5; transition: border-color 0.15s, background 0.15s;
+  }
+  .notes-textarea:focus { border-color: var(--accent); background: #fff; }
+</style>
+
+<div class="dash-wrap">
+  <h2 class="dash-title">Personal dashboard</h2>
+
+  <div class="dash-top-row">
+    <div class="dash-card" id="habit-card">
+      <div class="dash-card-head">
+        <div class="dash-card-icon">✓</div>
+        <h3>Habit tracker</h3>
+      </div>
+      <div class="habit-input-row">
+        <input type="text" id="habit-input" placeholder="New habit" />
+        <button id="habit-add-btn">Add</button>
+      </div>
+      <ul class="habit-list" id="habit-list"></ul>
+    </div>
+
+    <div class="dash-card" id="pomodoro-card">
+      <div class="dash-card-head">
+        <div class="dash-card-icon">⏱</div>
+        <h3>Pomodoro timer</h3>
+      </div>
+      <div class="pomo-body">
+        <div class="pomo-display" id="pomo-display">25:00</div>
+        <div class="pomo-controls">
+          <button id="pomo-toggle-btn">Start</button>
+          <button id="pomo-reset-btn" class="secondary">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-card dash-notes" id="notes-card">
+    <div class="dash-card-head">
+      <div class="dash-card-icon">✎</div>
+      <h3>Notes</h3>
+    </div>
+    <textarea class="notes-textarea" id="notes-textarea" placeholder="Jot something down..."></textarea>
+  </div>
+</div>
+
+<script>
+  let habits = [];
+
+  function todayStr() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function renderHabits() {
+    const list = document.getElementById('habit-list');
+    list.innerHTML = '';
+
+    if (habits.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'habit-empty';
+      empty.textContent = 'No habits yet. Add one above.';
+      list.appendChild(empty);
+      return;
+    }
+
+    habits.forEach((habit) => {
+      const doneToday = habit.completedDates.includes(todayStr());
+
+      const li = document.createElement('li');
+      li.className = 'habit-item';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'habit-check';
+      checkbox.checked = doneToday;
+      checkbox.addEventListener('change', () => toggleHabitToday(habit.id));
+
+      const span = document.createElement('span');
+      span.textContent = habit.name;
+      span.className = 'habit-name' + (doneToday ? ' done' : '');
+
+      li.appendChild(checkbox);
+      li.appendChild(span);
+      list.appendChild(li);
+    });
+  }
+
+  function addHabit() {
+    const input = document.getElementById('habit-input');
+    const value = input.value.trim();
+    if (!value) return;
+    habits.push({ id: Date.now(), name: value, completedDates: [] });
+    input.value = '';
+    renderHabits();
+    saveHabits();
+  }
+
+  function toggleHabitToday(id) {
+    const habit = habits.find(h => h.id === id);
+    if (!habit) return;
+    const today = todayStr();
+    const idx = habit.completedDates.indexOf(today);
+    if (idx === -1) {
+      habit.completedDates.push(today);
+    } else {
+      habit.completedDates.splice(idx, 1);
+    }
+    renderHabits();
+    saveHabits();
+  }
+
+  async function saveHabits() {
+    try {
+      await window.storage.set('habits', JSON.stringify(habits), false);
+    } catch (e) {
+      console.error('Save habits error:', e);
+    }
+  }
+
+  async function loadHabits() {
+    try {
+      const result = await window.storage.get('habits', false);
+      habits = JSON.parse(result.value);
+    } catch (e) {
+      console.error('Load habits error (expected on first-ever visit):', e);
+      habits = [];
+    }
+    renderHabits();
+  }
+
+  document.getElementById('habit-add-btn').addEventListener('click', addHabit);
+  document.getElementById('habit-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addHabit();
+  });
+
+  loadHabits();
+
+  const POMO_DURATION = 25 * 60;
+  let secondsLeft = POMO_DURATION;
+  let timerId = null;
+
+  const pomoDisplay = document.getElementById('pomo-display');
+  const pomoToggleBtn = document.getElementById('pomo-toggle-btn');
+  const pomoResetBtn = document.getElementById('pomo-reset-btn');
+
+  function formatTime(totalSeconds) {
+    const m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+    const s = (totalSeconds % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function renderPomo() {
+    pomoDisplay.textContent = formatTime(secondsLeft);
+  }
+
+  function tick() {
+    secondsLeft--;
+    if (secondsLeft <= 0) {
+      secondsLeft = 0;
+      renderPomo();
+      stopTimer();
+      return;
+    }
+    renderPomo();
+  }
+
+  function startTimer() {
+    if (timerId !== null) return;
+    timerId = setInterval(tick, 1000);
+    pomoToggleBtn.textContent = 'Stop';
+  }
+
+  function stopTimer() {
+    clearInterval(timerId);
+    timerId = null;
+    pomoToggleBtn.textContent = 'Start';
+  }
+
+  function toggleTimer() {
+    if (timerId === null) {
+      startTimer();
+    } else {
+      stopTimer();
+    }
+  }
+
+  function resetTimer() {
+    stopTimer();
+    secondsLeft = POMO_DURATION;
+    renderPomo();
+  }
+
+  pomoToggleBtn.addEventListener('click', toggleTimer);
+  pomoResetBtn.addEventListener('click', resetTimer);
+
+  renderPomo();
+
+  const notesTextarea = document.getElementById('notes-textarea');
+  let notesDebounceTimer = null;
+
+  async function saveNotes() {
+    try {
+      await window.storage.set('notes-text', notesTextarea.value, false);
+    } catch (e) {
+      console.error('Save notes error:', e);
+    }
+  }
+
+  async function loadNotes() {
+    try {
+      const result = await window.storage.get('notes-text', false);
+      notesTextarea.value = result.value;
+    } catch (e) {
+      console.error('Load notes error (expected on first-ever visit):', e);
+      notesTextarea.value = '';
+    }
+  }
+
+  notesTextarea.addEventListener('input', () => {
+    clearTimeout(notesDebounceTimer);
+    notesDebounceTimer = setTimeout(saveNotes, 800);
+  });
+
+  loadNotes();
+</script>
